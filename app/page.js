@@ -83,7 +83,7 @@ export default function Home() {
           <p className="hero-copy">{site?.hero_description || "Una mirada visual cuidada para contar historias, preservar momentos y construir identidades."}</p>
           <div className="hero-actions"><a className="button button-light" href="#portfolio">Explorar portafolio <span>↗</span></a><a className="text-link" href="#contact">Solicitar una sesión</a></div>
         </div>
-        <div className="hero-index">01 — 05 <span>RAMSS FOTOGRAFÍA</span></div>
+        <div className="hero-index">01 — 05 <span>Ramss Fotografía</span></div>
       </section>
 
       <section className="intro wrap section-pad">
