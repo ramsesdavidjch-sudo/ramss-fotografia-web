@@ -123,3 +123,21 @@ No afirmar que estas pruebas pasaron.
 - No se leyeron ni mostraron valores secretos.
 - Las variables de base de datos de Postgres y credenciales relacionadas no deben añadirse al frontend ni compartirse en documentación.
 - Antes de habilitar preview de la rama de entregas, configurar el secreto en Preview desde el panel de Vercel y validar la protección de despliegue. No copiar el valor al chat ni a GitHub.
+
+
+## 7. Actualización del 2026-12-10 — integración y hardening
+- PR #6 fue fusionado a `main` (confirmado por GitHub). Esto integra la plataforma privada, pero no equivale a aprobación de producción.
+- La variable `SUPABASE_SERVICE_ROLE_KEY` está presente en Vercel para Production, Preview y Development; su valor no fue leído ni expuesto.
+- La rama de hardening `fix/private-delivery-hardening-2026-12-10` contiene cambios propuestos en PR #7.
+- Se aplicó la migración `private_delivery_rate_limits_and_fk_indexes` en el proyecto Supabase conectado. Añade una tabla privada de límites de solicitudes, una función RPC ejecutable solo por `service_role` y cuatro índices para claves foráneas.
+- La función de rate limit fue verificada con una prueba controlada (2 solicitudes permitidas, la tercera rechazada); el registro de prueba se eliminó.
+- Tras la migración, el advisor dejó de reportar las cuatro claves foráneas sin índice.
+- Se verificó que `anon` y `authenticated` no pueden leer la tabla de rate limit ni ejecutar la función; `service_role` sí puede ejecutarla.
+- Se añadieron límites de tamaño y comprobación de metadatos de Storage antes de registrar assets. La forma de metadatos está documentada por Supabase (`size`, `mimetype`), pero falta una carga real de prueba para validar el comportamiento del bucket de este proyecto.
+- Se corrigió el manejo silencioso de errores de auditoría e historial de pago. Si falla el registro posterior al cambio, la API avisa que el cambio puede haberse aplicado y que no se debe repetir.
+- La marca de agua continúa siendo manual. El servidor comprueba que existe un archivo preview distinto y que su tamaño/MIME son válidos; no puede verificar visualmente que la marca esté incrustada.
+- Se añadieron límites de solicitudes en base de datos a rutas privadas de cliente y operaciones administrativas.
+- Se añadió un override de PostCSS a `^8.5.23` y Sharp a `^0.35.6` para resolver las versiones vulnerables conocidas en el árbol de dependencias. La verificación de npm audit y el nuevo build aún están pendientes.
+- Supabase Auth mantiene desactivada la protección contra contraseñas filtradas; requiere habilitarse en Auth settings.
+- Siguen pendientes las pruebas E2E de acceso/contraseña/expiración/suspensión/pago/descargas, la prueba real de carga de Storage, el contenido definitivo del sitio y la revisión responsive/SEO/accesibilidad.
+- No se ha promovido ningún deployment de aplicación a producción en esta etapa.
