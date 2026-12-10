@@ -21,9 +21,10 @@ export async function POST(request, context) {
     .eq("id", version.id)
     .select("id, client_approved_at").single();
   if (error) return jsonError("No se pudo registrar la aprobación", 500);
-  await admin.from("gallery_audit_events").insert({
+  const { error: auditError } = await admin.from("gallery_audit_events").insert({
     gallery_id: access.gallery.id, event_type: "video_version_approved",
     details: { version_id: version.id }
   });
+  if (auditError) return jsonError("La aprobación se guardó, pero no se pudo registrar la auditoría. No la envíes de nuevo.", 503);
   return Response.json({ approved: true, version: data }, { headers: { "Cache-Control": "no-store" } });
 }
