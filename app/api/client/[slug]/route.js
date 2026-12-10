@@ -1,4 +1,4 @@
-import { getAdminClient, jsonError, resolveClientGallery } from "../../../../lib/private-delivery";
+import { consumePrivateRateLimit, getAdminClient, getRateLimitClientKey, jsonError, resolveClientGallery } from "../../../../lib/private-delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +10,9 @@ export async function GET(request, context) {
   const password = request.headers.get("x-gallery-password") || "";
   let admin;
   try { admin = getAdminClient(); } catch (error) { return jsonError(error.message, 500); }
+  const rate = await consumePrivateRateLimit(admin, "gallery-view:" + slug + ":" + token + ":" + getRateLimitClientKey(request), 80, 600);
+  if (rate.error) return jsonError("Servicio temporalmente no disponible. Inténtalo más tarde.", 503);
+  if (!rate.allowed) return jsonError("Demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.", 429);
   const access = await resolveClientGallery(admin, slug, token, password);
   if (access.error) return jsonError(access.error, access.status);
   const gallery = access.gallery;

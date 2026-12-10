@@ -1,4 +1,4 @@
-import { createAccessToken, getAdminClient, hashAccessToken, hashGalleryPassword, jsonError, requireSiteAdmin } from "../../../../lib/private-delivery";
+import { consumePrivateRateLimit, createAccessToken, getAdminClient, hashAccessToken, hashGalleryPassword, jsonError, requireSiteAdmin } from "../../../../lib/private-delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +17,9 @@ export async function GET(request) {
 export async function POST(request) {
   const auth = await requireSiteAdmin(request);
   if (auth.error) return jsonError(auth.error, auth.status);
+  const rate = await consumePrivateRateLimit(auth.admin, "admin-create-gallery:" + auth.user.id, 20, 3600);
+  if (rate.error) return jsonError("No se pudo validar el límite de creación. Inténtalo más tarde.", 503);
+  if (!rate.allowed) return jsonError("Has alcanzado el límite temporal de creación de galerías.", 429);
   let body;
   try { body = await request.json(); } catch { return jsonError("Solicitud no válida"); }
   const fullName = String(body.full_name || "").trim();
