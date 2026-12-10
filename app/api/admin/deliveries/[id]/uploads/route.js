@@ -1,4 +1,4 @@
-import { jsonError, requireSiteAdmin } from "../../../../../../lib/private-delivery";
+import { consumePrivateRateLimit, jsonError, requireSiteAdmin } from "../../../../../../lib/private-delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,6 +7,9 @@ export async function POST(request, context) {
   const auth = await requireSiteAdmin(request);
   if (auth.error) return jsonError(auth.error, auth.status);
   const { id } = await context.params;
+  const rate = await consumePrivateRateLimit(auth.admin, "admin-upload:" + auth.user.id + ":" + id, 25, 3600);
+  if (rate.error) return jsonError("No se pudo validar el límite de carga. Inténtalo más tarde.", 503);
+  if (!rate.allowed) return jsonError("Has alcanzado el límite de cargas para esta galería. Inténtalo más tarde.", 429);
   let body;
   try { body = await request.json(); } catch { return jsonError("Solicitud no válida"); }
   const kind = body.kind === "video" ? "video" : body.kind === "photo" ? "photo" : null;
