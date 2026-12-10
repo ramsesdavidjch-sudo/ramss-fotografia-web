@@ -25,5 +25,8 @@ export async function GET(request, context) {
     gallery_id: gallery.id, event_type: "original_download_authorized",
     details: { asset_id: file.id, kind: asset ? "photo" : "video" }
   });
+  if (url.searchParams.get("format") === "json") {
+    return Response.json({ url: signed.data.signedUrl }, { headers: { "Cache-Control": "no-store" } });
+  }
   return Response.redirect(signed.data.signedUrl, 302);
 }
