@@ -115,3 +115,11 @@ No afirmar que estas pruebas pasaron.
 - Trabajar primero en una rama de integración/feature y generar Preview.
 - No incluir credenciales ni secretos en commits, logs o documentación.
 - Registrar evidencia de cada prueba y cada criterio de aceptación.
+
+## 6. Configuración de entorno en Vercel (nombres únicamente; no se consultaron valores)
+- Se observaron variables de conexión de Supabase para production y preview: NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY.
+- SUPABASE_SERVICE_ROLE_KEY aparece configurada únicamente para production, no para preview.
+- La rama de entregas privadas necesita SUPABASE_SERVICE_ROLE_KEY en runtime server-side. Por ello, su Preview no podrá ejecutar las rutas privadas hasta configurar ese secreto en Preview desde Vercel.
+- No se leyeron ni mostraron valores secretos.
+- Las variables de base de datos de Postgres y credenciales relacionadas no deben añadirse al frontend ni compartirse en documentación.
+- Antes de habilitar preview de la rama de entregas, configurar el secreto en Preview desde el panel de Vercel y validar la protección de despliegue. No copiar el valor al chat ni a GitHub.
