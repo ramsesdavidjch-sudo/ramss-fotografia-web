@@ -1,4 +1,4 @@
-import { getAdminClient, jsonError, resolveClientGallery } from "../../../../../lib/private-delivery";
+import { consumePrivateRateLimit, getAdminClient, getRateLimitClientKey, jsonError, resolveClientGallery } from "../../../../../lib/private-delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +13,9 @@ export async function POST(request, context) {
   const text = String(body.body || "").trim();
   if (!text || text.length > 1500) return jsonError("El comentario debe tener entre 1 y 1500 caracteres.");
   const admin = getAdminClient();
+  const rate = await consumePrivateRateLimit(admin, "gallery-comment:" + slug + ":" + token + ":" + getRateLimitClientKey(request), 10, 600);
+  if (rate.error) return jsonError("Servicio temporalmente no disponible. Inténtalo más tarde.", 503);
+  if (!rate.allowed) return jsonError("Has alcanzado el límite temporal de comentarios. Inténtalo más tarde.", 429);
   const access = await resolveClientGallery(admin, slug, token, password);
   if (access.error) return jsonError(access.error, access.status);
   const { data: version } = await admin.from("gallery_video_versions")
