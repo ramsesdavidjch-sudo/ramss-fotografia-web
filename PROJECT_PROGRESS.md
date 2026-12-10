@@ -12,7 +12,7 @@
 - [x] Rate limiting distribuido en base de datos para accesos a galerías, comentarios, aprobaciones, descargas, creación de galerías y cargas administrativas (límites por ventana).
 - [ ] Pruebas E2E de administración y aislamiento entre clientes.
 - [ ] Hardening de Supabase Auth y revisión de políticas.
-- [ ] Revisión de dependencias vulnerables.
+- [ ] Verificar que los overrides de PostCSS (>=8.5.23) y Sharp (>=0.35.6) eliminan los hallazgos de npm audit en el nuevo build.
 - [ ] Revisión final de contenido real, SEO, accesibilidad y responsive.
 - [ ] Publicación final y smoke tests de producción.
 
@@ -32,9 +32,9 @@
 - [x] La API de registro verifica metadatos de Storage (tamaño y MIME) antes de registrar los archivos; elimina cargas que no superan las comprobaciones.
 - [x] Corregido manejo silencioso de errores de auditoría en cargas, comentarios, aprobaciones y descargas.
 - [x] Corregido manejo silencioso de errores de auditoría e historial de pago/entrega en acciones administrativas.
-- [x] La interfaz administrativa envía tamaños de archivos para su validación.\n- [x] Migración Supabase `private_delivery_rate_limits_and_fk_indexes` aplicada y registrada.\n- [x] Probada la función de rate limit: permitió 2 solicitudes, bloqueó la 3.ª y se limpió la fila de prueba.\n- [x] Verificado que `service_role` puede ejecutar la función y que las advertencias de claves foráneas sin índice desaparecieron.
+- [x] La interfaz administrativa envía tamaños de archivos para su validación.\n- [x] Migración Supabase `private_delivery_rate_limits_and_fk_indexes` aplicada y registrada.\n- [x] Probada la función de rate limit: permitió 2 solicitudes, bloqueó la 3.ª y se limpió la fila de prueba.\n- [x] Verificado que `service_role` puede ejecutar la función y que las advertencias de claves foráneas sin índice desaparecieron.\n- [x] Añadidos overrides de dependencias para PostCSS `^8.5.23` y Sharp `^0.35.6`; falta comprobar el resultado con npm audit en CI/Preview.
 - [ ] Confirmar compatibilidad de los metadatos devueltos por Storage mediante una carga de prueba real.
-- [ ] Verificar la compilación Preview de esta rama.
+- [ ] Verificar la compilación Preview de esta rama y confirmar npm audit sin hallazgos.
 - [ ] Abrir PR #7 y revisar sus checks antes de integrar.
 
 ## Hallazgos Supabase vigentes
