@@ -68,7 +68,8 @@ export default function Home() {
 
   return (
     <main id="top">
-      {site?.announcement_enabled && site?.announcement_text && <div className="site-announcement">{site.announcement_text}</div>}\n      <nav className="nav wrap" aria-label="Navegación principal">
+      {site?.announcement_enabled && site?.announcement_text && <div className="site-announcement">{site.announcement_text}</div>}
+      <nav className="nav wrap" aria-label="Navegación principal">
         <a className="wordmark" href="#top" aria-label="Ramss Fotografía, inicio">Ramss<span>®</span><small>FOTOGRAFÍA</small></a>
         <div className="navlinks" aria-label="Secciones del sitio">{site?.show_portfolio !== false && <a href="#portfolio">Portafolio</a>}{site?.show_services !== false && <a href="#services">Servicios</a>}{site?.show_packages !== false && <a href="#packages">Paquetes</a>}{site?.show_contact !== false && <a href="#contact">Contacto</a>}</div>
         {site?.show_contact !== false && <a className="nav-cta" href="#contact">Hablemos <span>↗</span></a>}
