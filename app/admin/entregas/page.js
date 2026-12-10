@@ -109,7 +109,8 @@ export default function PrivateDeliveriesAdmin() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind, original_mime: original.type, preview_mime: preview.type,
-          original_name: original.name, preview_name: preview.name
+          original_name: original.name, preview_name: preview.name,
+          original_size: original.size, preview_size: preview.size
         })
       });
       const bucket = supabase.storage.from("ramss-deliveries");
