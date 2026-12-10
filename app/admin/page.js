@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 const emptyForm = { id: null, name: "", description: "", price_from: "", price: "", category: "", features: "", is_active: true, sort_order: 0 };
 const emptyPhoto = { id: null, title: "", category: "Retratos", alt_text: "", image_url: "", sort_order: 0, is_visible: true };
 const emptyProject = { id: null, title: "", slug: "", description: "", category: "Editorial", cover_image_url: "", sort_order: 0, is_visible: true };
-const defaultSettings = { brand_name: "RamsS Fotografía", tagline: "", hero_title: "", hero_description: "", intro_title: "", intro_description: "", about_title: "", about_description: "", contact_title: "", contact_description: "", contact_email: "", contact_phone: "", whatsapp_number: "", instagram_url: "https://www.instagram.com/ramssfotografia/", facebook_url: "", tiktok_url: "", pinterest_url: "", location_text: "", contact_address: "", service_area: "", google_maps_url: "", business_hours: "", contact_form_enabled: true, show_portfolio: true, show_services: true, show_packages: true, show_about: true, show_contact: true, announcement_enabled: false, announcement_text: "", seo_title: "", seo_description: "", hero_image_url: "", about_image_url: "", footer_text: "" };
+const defaultSettings = { brand_name: "Ramss Fotografía", tagline: "", hero_title: "", hero_description: "", intro_title: "", intro_description: "", about_title: "", about_description: "", contact_title: "", contact_description: "", contact_email: "", contact_phone: "", whatsapp_number: "", instagram_url: "https://www.instagram.com/ramssfotografia/", facebook_url: "", tiktok_url: "", pinterest_url: "", location_text: "", contact_address: "", service_area: "", google_maps_url: "", business_hours: "", contact_form_enabled: true, show_portfolio: true, show_services: true, show_packages: true, show_about: true, show_contact: true, announcement_enabled: false, announcement_text: "", seo_title: "", seo_description: "", hero_image_url: "", about_image_url: "", footer_text: "" };
 
 export default function Admin() {
   const [session, setSession] = useState(null);
@@ -206,7 +206,7 @@ export default function Admin() {
   if (!session) return <div className="admin-shell"><form className="admin-box" onSubmit={login}><p className="eyebrow">ÁREA PRIVADA</p><h1>RAMSS <i>ADMIN</i></h1><p>Inicia sesión para administrar tu sitio.</p><label>Correo<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label><label>Contraseña<input type="password" required value={password} onChange={e => setPassword(e.target.value)} /></label><button className="button button-light">Entrar</button>{message && <p>{message}</p>}<a href="/">← Volver al sitio</a></form></div>;
 
   return <div className="admin-layout">
-    <aside className="admin-side"><a className="wordmark" href="/">RAMSS<span>®</span><small>ADMINISTRACIÓN</small></a>
+    <aside className="admin-side"><a className="wordmark" href="/">Ramss<span>®</span><small>ADMINISTRACIÓN</small></a>
       {["dashboard", "portfolio", "services", "packages", "inquiries", "settings"].map(key => <button className={tab === key ? "active" : ""} key={key} onClick={() => { setTab(key); setForm(emptyForm); }}>{({ dashboard: "Resumen", portfolio: "Portafolio", services: "Servicios", packages: "Paquetes", inquiries: "Solicitudes", settings: "Sitio y contacto" })[key]}</button>)}
       <a href="/admin/entregas">Entregas privadas ↗</a><button onClick={() => supabase.auth.signOut()}>Cerrar sesión</button><a href="/">Ver sitio ↗</a>
     </aside>
