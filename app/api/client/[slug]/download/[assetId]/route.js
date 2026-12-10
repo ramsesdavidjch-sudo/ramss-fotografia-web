@@ -1,4 +1,4 @@
-import { getAdminClient, jsonError, resolveClientGallery } from "../../../../../../lib/private-delivery";
+import { consumePrivateRateLimit, getAdminClient, getRateLimitClientKey, jsonError, resolveClientGallery } from "../../../../../../lib/private-delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +9,9 @@ export async function GET(request, context) {
   const token = url.searchParams.get("token") || "";
   const password = request.headers.get("x-gallery-password") || "";
   const admin = getAdminClient();
+  const rate = await consumePrivateRateLimit(admin, "gallery-download:" + slug + ":" + token + ":" + getRateLimitClientKey(request), 30, 600);
+  if (rate.error) return jsonError("Servicio temporalmente no disponible. Inténtalo más tarde.", 503);
+  if (!rate.allowed) return jsonError("Has alcanzado el límite temporal de descargas. Inténtalo más tarde.", 429);
   const access = await resolveClientGallery(admin, slug, token, password);
   if (access.error) return jsonError(access.error, access.status);
   const gallery = access.gallery;
