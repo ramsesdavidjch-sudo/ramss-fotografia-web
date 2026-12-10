@@ -14,7 +14,6 @@ export default function PrivateDeliveriesAdmin() {
   const [videos, setVideos] = useState([]);
   const [comments, setComments] = useState([]);
   const [photoOriginal, setPhotoOriginal] = useState(null);
-  const [photoPreview, setPhotoPreview] = useState(null);
   const [videoOriginal, setVideoOriginal] = useState(null);
   const [videoPreview, setVideoPreview] = useState(null);
   const [kind, setKind] = useState("photo");
@@ -101,38 +100,52 @@ export default function PrivateDeliveriesAdmin() {
   async function upload(e) {
     e.preventDefault();
     const original = kind === "photo" ? photoOriginal : videoOriginal;
-    const preview = kind === "photo" ? photoPreview : videoPreview;
-    if (!selected || !original || !preview) { setMessage("Selecciona el original y su previsualización con marca de agua."); return; }
+    const preview = kind === "video" ? videoPreview : null;
+    if (!selected || !original || (kind === "video" && !preview)) {
+      setMessage(kind === "photo" ? "Selecciona la fotografía original." : "Selecciona el vídeo original y su previsualización con marca de agua.");
+      return;
+    }
     setBusy(true); setMessage("");
     try {
       const prepared = await api("/api/admin/deliveries/" + selected + "/uploads", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind, original_mime: original.type, preview_mime: preview.type,
-          original_name: original.name, preview_name: preview.name,
-          original_size: original.size, preview_size: preview.size
+          kind, original_mime: original.type, original_name: original.name,
+          original_size: original.size,
+          ...(kind === "video" ? {
+            preview_mime: preview.type, preview_name: preview.name, preview_size: preview.size
+          } : {})
         })
       });
       const bucket = supabase.storage.from("ramss-deliveries");
-      const [previewUpload, originalUpload] = await Promise.all([
-        bucket.uploadToSignedUrl(prepared.preview.path, prepared.preview.token, preview, { contentType: preview.type }),
-        bucket.uploadToSignedUrl(prepared.original.path, prepared.original.token, original, { contentType: original.type })
-      ]);
-      if (previewUpload.error || originalUpload.error) throw new Error(previewUpload.error?.message || originalUpload.error?.message || "Falló la carga al almacenamiento.");
+      const originalUpload = await bucket.uploadToSignedUrl(
+        prepared.original.path, prepared.original.token, original, { contentType: original.type }
+      );
+      if (originalUpload.error) throw new Error(originalUpload.error.message || "Falló la carga del original.");
+
+      let previewPath = prepared.preview_path;
+      if (kind === "video") {
+        const previewUpload = await bucket.uploadToSignedUrl(
+          prepared.preview.path, prepared.preview.token, preview, { contentType: preview.type }
+        );
+        if (previewUpload.error) throw new Error(previewUpload.error.message || "Falló la carga de la previsualización.");
+        previewPath = prepared.preview.path;
+      }
+
       await api("/api/admin/deliveries/" + selected + "/assets", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind, title,
-          preview_path: prepared.preview.path, original_path: prepared.original.path,
-          original_mime: original.type, original_size: original.size
+          kind, title, preview_path: previewPath, original_path: prepared.original.path,
+          original_mime: original.type, original_size: original.size,
+          ...(kind === "video" ? { preview_mime: preview.type } : {})
         })
       });
-      setTitle(""); setPhotoOriginal(null); setPhotoPreview(null); setVideoOriginal(null); setVideoPreview(null);
-      setMessage("Archivo añadido correctamente."); await loadSelected(selected);
+      setTitle(""); setPhotoOriginal(null); setVideoOriginal(null); setVideoPreview(null);
+      setMessage(kind === "photo" ? "Fotografía cargada. La previsualización se generó con marca de agua en el servidor." : "Vídeo y previsualización cargados.");
+      await loadSelected(selected);
     } catch (e) { setMessage(e.message); }
     finally { setBusy(false); }
   }
-
   async function reply(comment) {
     const answer = window.prompt("Respuesta para el cliente:", comment.admin_reply || "");
     if (answer === null) return;
@@ -171,8 +184,10 @@ export default function PrivateDeliveriesAdmin() {
         <label>Tipo de contenido<select value={kind} onChange={e=>setKind(e.target.value)}><option value="photo">Fotografía</option><option value="video">Vídeo de revisión</option></select></label>
         <label>Título<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Nombre del archivo"/></label>
         <label>Original (se mantiene privado)<input type="file" required accept={kind==="photo"?"image/jpeg,image/png,image/webp":"video/mp4,video/webm,video/quicktime"} onChange={e=>kind==="photo"?setPhotoOriginal(e.target.files?.[0]):setVideoOriginal(e.target.files?.[0])}/></label>
-        <label>Previsualización con marca de agua incrustada<input type="file" required accept={kind==="photo"?"image/jpeg,image/png,image/webp":"video/mp4,video/webm,video/quicktime"} onChange={e=>kind==="photo"?setPhotoPreview(e.target.files?.[0]):setVideoPreview(e.target.files?.[0])}/></label>
-        <p>La previsualización debe tener la marca de agua aplicada al archivo antes de subirlo. No basta con una capa visual superpuesta.</p>
+        {kind==="video" ? <>
+          <label>Previsualización de vídeo con marca de agua incrustada<input type="file" required accept="video/mp4,video/webm,video/quicktime" onChange={e=>setVideoPreview(e.target.files?.[0])}/></label>
+          <p>La marca de agua del vídeo debe estar incrustada en el archivo antes de subirlo. El servidor comprueba el formato y tamaño, pero no puede verificar visualmente la marca.</p>
+        </> : <p>La fotografía original se mantiene privada. El servidor generará automáticamente una previsualización WebP con marca de agua repetida.</p>}
         <button className="button button-dark" disabled={busy}>{busy?"Subiendo…":"Subir contenido"}</button>
       </form>
       <h3>Fotografías ({assets.length})</h3><div className="delivery-asset-list">{assets.map(a=><span key={a.id}>{a.title||"Fotografía"} · {(a.file_size_bytes/1048576).toFixed(1)} MB</span>)}</div>
