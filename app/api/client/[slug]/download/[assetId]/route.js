@@ -21,10 +21,11 @@ export async function GET(request, context) {
   if (!file) return jsonError("Archivo no encontrado", 404);
   const signed = await admin.storage.from("ramss-deliveries").createSignedUrl(file.original_path, 60, { download: true });
   if (signed.error) return jsonError("No se pudo preparar la descarga", 500);
-  await admin.from("gallery_audit_events").insert({
+  const { error: auditError } = await admin.from("gallery_audit_events").insert({
     gallery_id: gallery.id, event_type: "original_download_authorized",
     details: { asset_id: file.id, kind: asset ? "photo" : "video" }
   });
+  if (auditError) return jsonError("No se pudo registrar la descarga de forma segura. Inténtalo más tarde.", 503);
   if (url.searchParams.get("format") === "json") {
     return Response.json({ url: signed.data.signedUrl }, { headers: { "Cache-Control": "no-store" } });
   }
