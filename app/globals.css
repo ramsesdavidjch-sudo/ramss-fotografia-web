@@ -101,7 +101,7 @@
 .client-photo-grid article{background:#e8e3da}
 .client-photo-grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .client-photo-grid article>div{padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px}
-.client-download{color:#987d58;text-decoration:underline}
+.client-download{color:#987d58;text-decoration:underline;border:0;background:transparent;padding:0;font:inherit;cursor:pointer}.client-download:disabled{opacity:.55;cursor:wait}
 .client-video-review{padding:90px 0}
 .client-video-heading h2{font:400 42px 'Playfair Display';margin:10px 0}
 .client-video-heading>p:last-child{font-size:12px;color:#777}
