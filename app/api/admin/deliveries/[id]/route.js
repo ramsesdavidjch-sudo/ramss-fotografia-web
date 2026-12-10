@@ -43,12 +43,14 @@ export async function PATCH(request, context) {
   const { data, error } = await admin.from("client_galleries").update(changes).eq("id", id)
     .select("id, title, payment_status, delivery_released_at, expires_at, suspended_at").single();
   if (error) return jsonError("No se pudo actualizar la galería", 500);
-  await admin.from("gallery_audit_events").insert({
+  const { error: auditError } = await admin.from("gallery_audit_events").insert({
     gallery_id: id, actor_user_id: auth.user.id, event_type: eventType,
     details: { action: body.action }
   });
+  if (auditError) return jsonError("El cambio se aplicó, pero falló el registro de auditoría. No repitas la acción.", 503);
+
   if (body.action === "mark_paid" || body.action === "mark_refunded") {
-    await admin.from("gallery_payment_events").insert({
+    const { error: paymentError } = await admin.from("gallery_payment_events").insert({
       gallery_id: id,
       event_type: body.action === "mark_paid" ? "payment_marked_paid" : "payment_marked_refunded",
       amount: body.amount == null ? null : Number(body.amount),
@@ -57,11 +59,13 @@ export async function PATCH(request, context) {
       notes: String(body.notes || "").slice(0, 1000),
       performed_by: auth.user.id
     });
+    if (paymentError) return jsonError("El estado del pago cambió, pero falló el historial de pago. No repitas la acción.", 503);
   } else if (body.action === "release_delivery" || body.action === "revoke_delivery") {
-    await admin.from("gallery_payment_events").insert({
+    const { error: paymentError } = await admin.from("gallery_payment_events").insert({
       gallery_id: id, event_type: body.action === "release_delivery" ? "delivery_released" : "delivery_revoked",
       performed_by: auth.user.id
     });
+    if (paymentError) return jsonError("El acceso cambió, pero falló el historial de pago/entrega. No repitas la acción.", 503);
   }
   return Response.json({ gallery: data }, { headers: { "Cache-Control": "no-store" } });
 }
