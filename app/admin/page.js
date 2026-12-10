@@ -202,8 +202,8 @@ export default function Admin() {
     if (error) setMessage(error.message);
   }
 
-  if (!supabase) return <div className="admin-shell"><div className="admin-box"><h1>RAMSS <i>ADMIN</i></h1><p>Configura las variables de Supabase en .env.local para activar el panel.</p></div></div>;
-  if (!session) return <div className="admin-shell"><form className="admin-box" onSubmit={login}><p className="eyebrow">ÁREA PRIVADA</p><h1>RAMSS <i>ADMIN</i></h1><p>Inicia sesión para administrar tu sitio.</p><label>Correo<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label><label>Contraseña<input type="password" required value={password} onChange={e => setPassword(e.target.value)} /></label><button className="button button-light">Entrar</button>{message && <p>{message}</p>}<a href="/">← Volver al sitio</a></form></div>;
+  if (!supabase) return <div className="admin-shell"><div className="admin-box"><h1>Ramss <i>ADMIN</i></h1><p>Configura las variables de Supabase en .env.local para activar el panel.</p></div></div>;
+  if (!session) return <div className="admin-shell"><form className="admin-box" onSubmit={login}><p className="eyebrow">ÁREA PRIVADA</p><h1>Ramss <i>ADMIN</i></h1><p>Inicia sesión para administrar tu sitio.</p><label>Correo<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label><label>Contraseña<input type="password" required value={password} onChange={e => setPassword(e.target.value)} /></label><button className="button button-light">Entrar</button>{message && <p>{message}</p>}<a href="/">← Volver al sitio</a></form></div>;
 
   return <div className="admin-layout">
     <aside className="admin-side"><a className="wordmark" href="/">Ramss<span>®</span><small>ADMINISTRACIÓN</small></a>
