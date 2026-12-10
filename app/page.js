@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "../lib/supabase";
 
 const fallbackServices = [
@@ -68,10 +67,10 @@ export default function Home() {
   }
 
   return (
-    <main>
-      {site?.announcement_enabled && site?.announcement_text && <div className="site-announcement">{site.announcement_text}</div>}\n      <nav className="nav wrap">
-        <a className="wordmark" href="#">RAMSS<span>®</span><small>FOTOGRAFÍA</small></a>
-        <div className="navlinks">{site?.show_portfolio !== false && <a href="#portfolio">Portafolio</a>}{site?.show_services !== false && <a href="#services">Servicios</a>}{site?.show_packages !== false && <a href="#packages">Paquetes</a>}{site?.show_contact !== false && <a href="#contact">Contacto</a>}</div>
+    <main id="top">
+      {site?.announcement_enabled && site?.announcement_text && <div className="site-announcement">{site.announcement_text}</div>}\n      <nav className="nav wrap" aria-label="Navegación principal">
+        <a className="wordmark" href="#top" aria-label="Ramss Fotografía, inicio">Ramss<span>®</span><small>FOTOGRAFÍA</small></a>
+        <div className="navlinks" aria-label="Secciones del sitio">{site?.show_portfolio !== false && <a href="#portfolio">Portafolio</a>}{site?.show_services !== false && <a href="#services">Servicios</a>}{site?.show_packages !== false && <a href="#packages">Paquetes</a>}{site?.show_contact !== false && <a href="#contact">Contacto</a>}</div>
         {site?.show_contact !== false && <a className="nav-cta" href="#contact">Hablemos <span>↗</span></a>}
       </nav>
 
@@ -95,9 +94,9 @@ export default function Home() {
       {site?.show_portfolio !== false && <section id="portfolio" className="portfolio section-pad">
         <div className="wrap section-heading"><div><p className="eyebrow">SELECCIÓN DE TRABAJOS</p><h2>Portafolio<span className="gold">.</span></h2></div><p>Una selección de historias<br/>contadas a través de imágenes.</p></div>
         {(gallery.length || editorialProjects.length) ? <div className="wrap portfolio-content">
-          {editorialProjects.length > 0 && <><p className="eyebrow portfolio-kicker">PROYECTOS EDITORIALES</p><div className="editorial-grid">{editorialProjects.map((project) => <article className="editorial-card" key={project.id}><a href={`#proyecto-${project.slug}`}><img src={project.cover_image_url} alt={project.title}/><div><span>{project.category}</span><h3>{project.title}</h3><p>{project.description}</p></div></a></article>)}</div>
-          {editorialProjects.map((project) => <section className="editorial-detail" id={`proyecto-${project.slug}`} key={project.id}><div className="editorial-detail-heading"><div><p className="eyebrow">{project.category}</p><h3>{project.title}</h3></div><p>{project.description}</p></div><div className="editorial-images">{(project.portfolio_project_images || []).sort((a,b)=>a.sort_order-b.sort_order).map((image)=><img key={image.id} src={image.image_url} alt={image.alt_text || project.title}/>)}</div></section>)}</>}
-          {gallery.length > 0 && <><p className="eyebrow portfolio-kicker">FOTOGRAFÍAS INDIVIDUALES</p><div className="gallery-grid">{gallery.map((item) => <figure className="gallery-item" key={item.id}><img src={item.image_url} alt={item.alt_text || item.title || "Fotografía de portafolio"}/><figcaption>{item.title || item.category}</figcaption></figure>)}</div></>}
+          {editorialProjects.length > 0 && <><p className="eyebrow portfolio-kicker">PROYECTOS EDITORIALES</p><div className="editorial-grid">{editorialProjects.map((project) => <article className="editorial-card" key={project.id}><a href={`#proyecto-${project.slug}`}><img src={project.cover_image_url} alt={project.title} loading="lazy" decoding="async"/><div><span>{project.category}</span><h3>{project.title}</h3><p>{project.description}</p></div></a></article>)}</div>
+          {editorialProjects.map((project) => <section className="editorial-detail" id={`proyecto-${project.slug}`} key={project.id}><div className="editorial-detail-heading"><div><p className="eyebrow">{project.category}</p><h3>{project.title}</h3></div><p>{project.description}</p></div><div className="editorial-images">{(project.portfolio_project_images || []).sort((a,b)=>a.sort_order-b.sort_order).map((image)=><img key={image.id} src={image.image_url} alt={image.alt_text || project.title} loading="lazy" decoding="async"/>)}</div></section>)}</>}
+          {gallery.length > 0 && <><p className="eyebrow portfolio-kicker">FOTOGRAFÍAS INDIVIDUALES</p><div className="gallery-grid">{gallery.map((item) => <figure className="gallery-item" key={item.id}><img src={item.image_url} alt={item.alt_text || item.title || "Fotografía de portafolio"} loading="lazy" decoding="async"/><figcaption>{item.title || item.category}</figcaption></figure>)}</div></>}
         </div> : <div className="portfolio-empty wrap"><div className="empty-frame"><span>R / S</span><small>TU PRÓXIMA HISTORIA VISUAL</small></div><p>El portafolio se actualizará con tus fotografías y proyectos editoriales desde el panel de administración.</p></div>}
       </section>}
 
@@ -114,7 +113,7 @@ export default function Home() {
         </div>
       </section>}
 
-      {site?.show_about !== false && <section className="about wrap section-pad">{site?.about_image_url ? <img className="about-photo" src={site.about_image_url} alt="Retrato de Ramses"/> : <div className="about-mark">R<span>/</span>S</div>}<div><p className="eyebrow">DETRÁS DE LA CÁMARA</p><h2>{site?.about_title || <>Hola, soy<br/><em>Ramses.</em></>}</h2><p>{site?.about_description || "Fotógrafo enfocado en crear imágenes con identidad, intención y cuidado por los detalles. Este espacio reúne mi trabajo y las distintas formas en las que puedo ayudarte a contar tu historia."}</p><a className="text-link" href={site?.instagram_url || "https://www.instagram.com/ramssfotografia/"} target="_blank" rel="noreferrer">Conoce mi trabajo en Instagram ↗</a></div></section>}
+      {site?.show_about !== false && <section className="about wrap section-pad">{site?.about_image_url ? <img className="about-photo" src={site.about_image_url} alt="Retrato de Ramses" loading="lazy" decoding="async"/> : <div className="about-mark">R<span>/</span>S</div>}<div><p className="eyebrow">DETRÁS DE LA CÁMARA</p><h2>{site?.about_title || <>Hola, soy<br/><em>Ramses.</em></>}</h2><p>{site?.about_description || "Fotógrafo enfocado en crear imágenes con identidad, intención y cuidado por los detalles. Este espacio reúne mi trabajo y las distintas formas en las que puedo ayudarte a contar tu historia."}</p><a className="text-link" href={site?.instagram_url || "https://www.instagram.com/ramssfotografia/"} target="_blank" rel="noreferrer">Conoce mi trabajo en Instagram ↗</a></div></section>}
 
       {site?.show_contact !== false && <section id="contact" className="contact section-pad"><div className="wrap contact-grid"><div><p className="eyebrow">EMPECEMOS ALGO</p><h2>{site?.contact_title || <>Hablemos de<br/><em>tu proyecto.</em></>}</h2><p className="contact-copy">{site?.contact_description || "Cuéntame qué necesitas. Te responderé para conversar sobre disponibilidad, ideas y presupuesto."}</p><div className="contact-links">
           {site?.contact_email && <a href={`mailto:${site.contact_email}`}>{site.contact_email} ↗</a>}
@@ -132,7 +131,7 @@ export default function Home() {
         </div></div>
         {site?.contact_form_enabled !== false && <form className="contact-form" onSubmit={submitInquiry}><label>Nombre<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Tu nombre"/></label><label>Correo electrónico<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="correo@ejemplo.com"/></label><label>Servicio de interés<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option value="">Selecciona un servicio</option>{services.map(s=><option key={s.id}>{s.name}</option>)}<option>Proyecto personalizado</option></select></label><label>Cuéntame sobre tu proyecto<textarea required rows="4" value={form.details} onChange={e=>setForm({...form,details:e.target.value})} placeholder="Fecha, tipo de sesión, idea o necesidades..."/></label><button className="button button-light" type="submit">Enviar solicitud ↗</button>{sent && <p className="success">Tu solicitud fue enviada. Gracias por contactar.</p>}</form>}
       </div></section>}
-      <footer className="footer wrap"><a className="wordmark" href="#">{site?.brand_name || "RAMSS"}<span>®</span><small>FOTOGRAFÍA</small></a><p>{site?.footer_text || `© ${new Date().getFullYear()} RamsS Fotografía. Todos los derechos reservados.`}</p><a href="#top">Volver arriba ↑</a></footer>
+      <footer className="footer wrap"><a className="wordmark" href="#">{site?.brand_name || "Ramss"}<span>®</span><small>FOTOGRAFÍA</small></a><p>{site?.footer_text || `© ${new Date().getFullYear()} Ramss Fotografía. Todos los derechos reservados.`}</p><a href="#top">Volver arriba ↑</a></footer>
     </main>
   );
 }
