@@ -25,9 +25,10 @@ export async function POST(request, context) {
     version_id: version.id, timestamp_ms: timestamp, body: text
   }).select("id, version_id, timestamp_ms, body, status, admin_reply, created_at").single();
   if (error) return jsonError("No se pudo guardar el comentario", 500);
-  await admin.from("gallery_audit_events").insert({
+  const { error: auditError } = await admin.from("gallery_audit_events").insert({
     gallery_id: access.gallery.id, event_type: "video_comment_added",
     details: { version_id: version.id, comment_id: data.id }
   });
+  if (auditError) return jsonError("El comentario se guardó, pero no se pudo registrar la auditoría. No lo envíes de nuevo.", 503);
   return Response.json({ comment: data }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
