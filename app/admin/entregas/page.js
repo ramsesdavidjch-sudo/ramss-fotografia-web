@@ -163,7 +163,7 @@ export default function PrivateDeliveriesAdmin() {
   if (!session) return <main className="delivery-admin"><section className="delivery-admin-card"><h1>Acceso administrativo</h1><p>Inicia sesión primero en el panel principal.</p><a href="/admin">Ir a administración ↗</a></section></main>;
 
   return <main className="delivery-admin">
-    <header className="delivery-admin-header"><a href="/admin">← Volver al panel</a><span>RAMSS FOTOGRAFÍA · ENTREGAS PRIVADAS</span></header>
+    <header className="delivery-admin-header"><a href="/admin">← Volver al panel</a><span>Ramss Fotografía · ENTREGAS PRIVADAS</span></header>
     <div className="delivery-admin-main"><p className="eyebrow">GESTIÓN DE CLIENTES</p><h1>Entregas privadas.</h1><p className="delivery-admin-lead">Crea galerías, gestiona pagos y libera archivos originales solo cuando corresponda.</p>
       {message && <p className="delivery-admin-message">{message}</p>}
       {link && <div className="delivery-link-box"><strong>Enlace privado generado</strong><input readOnly value={link}/><button onClick={()=>navigator.clipboard.writeText(link)}>Copiar enlace</button><small>Guarda este enlace: el token de acceso no se vuelve a mostrar en el panel.</small></div>}
