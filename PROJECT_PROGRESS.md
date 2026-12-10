@@ -49,3 +49,18 @@ Consultar PROJECT_AUDIT.md. No se marcarán como terminadas funcionalidades solo
 - [x] Confirmado que la rama de entregas privadas tuvo workflows CI exitosos en commits anteriores; esto no valida la rama actual tras rebase ni sustituye pruebas funcionales.
 - [x] Vercel runtime errors: no se encontraron errores en la ventana consultada de 7 días.
 - [ ] Configurar SUPABASE_SERVICE_ROLE_KEY en Vercel Preview antes de probar endpoints de entregas en Preview. Solo se observó en Production.
+
+
+## Seguimiento de integración
+- [x] Se integró la rama de entregas privadas sobre el HEAD actual de main en la rama temporal integration/private-delivery-on-main.
+- [x] Se abrió el PR #6 como borrador; no está fusionado ni publicado en producción.
+- [x] Se corrigió el flujo de descarga para enviar x-gallery-password mediante encabezado y solicitar el enlace firmado desde la API.
+- [x] Se añadieron mensajes de error de descarga y estilo para los controles.
+- [x] Vercel Preview compiló y quedó READY para el commit 01a8dc5.
+- [x] Smoke test HTTP de la página principal en Preview respondió 200.
+- [x] Smoke test de la ruta API privada confirmó el bloqueo esperado por falta de SUPABASE_SERVICE_ROLE_KEY en Preview (500 de configuración, no prueba de autenticación funcional).
+- [ ] Configurar SUPABASE_SERVICE_ROLE_KEY en el entorno Preview de Vercel, sin compartir el secreto por chat.
+- [ ] Repetir pruebas de acceso de cliente, contraseña, caducidad, suspensión, aprobación y descarga.
+- [ ] Resolver generación/validación de marca de agua, límites de carga, rate limiting y persistencia de auditoría/pagos.
+- [ ] Revisar las 2 vulnerabilidades npm reportadas por el build (1 moderada y 1 alta) antes de release.
+- [ ] No fusionar hasta completar pruebas y resolver bloqueadores.
