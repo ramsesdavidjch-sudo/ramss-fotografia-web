@@ -122,7 +122,7 @@ export default function PrivateDeliveriesAdmin() {
       await api("/api/admin/deliveries/" + selected + "/assets", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind, title, watermarked: true,
+          kind, title,
           preview_path: prepared.preview.path, original_path: prepared.original.path,
           original_mime: original.type, original_size: original.size
         })
