@@ -16,7 +16,7 @@ export async function POST(request, context) {
   try { body = await request.json(); } catch { return jsonError("Solicitud no válida"); }
 
   const kind = body.kind === "video" ? "video" : body.kind === "photo" ? "photo" : null;
-  if (!kind || body.watermarked !== true) return jsonError("Se requiere una previsualización marcada de forma manual.");
+  if (!kind) return jsonError("Tipo de archivo no válido.");
   if (!allowed[kind].includes(body.original_mime)) return jsonError("Formato original no permitido.");
   const expectedSize = Number(body.original_size);
   const maxSize = kind === "photo" ? 50 * 1024 * 1024 : 1024 * 1024 * 1024;
@@ -30,7 +30,7 @@ export async function POST(request, context) {
   if (!gallery) return jsonError("Galería no encontrada", 404);
 
   const paths = [body.preview_path, body.original_path];
-  if (paths.some(path => typeof path !== "string" || !path.startsWith(id + "/"))) {
+  if (paths[0] === paths[1] || paths.some(path => typeof path !== "string" || !path.startsWith(id + "/"))) {
     return jsonError("Rutas de archivo no válidas.");
   }
 
@@ -90,7 +90,7 @@ export async function POST(request, context) {
   const { error: auditError } = await auth.admin.from("gallery_audit_events").insert({
     gallery_id: id, actor_user_id: auth.user.id,
     event_type: kind === "photo" ? "photo_uploaded" : "video_version_uploaded",
-    details: { kind, original_size: originalActualSize }
+    details: { kind, original_size: originalActualSize, watermark_method: "manual_preview_unverified" }
   });
   if (auditError) return jsonError("El archivo quedó registrado, pero falló el registro de auditoría. No repitas la carga.", 503);
   return Response.json({ ok: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
