@@ -111,6 +111,7 @@ export default function ClientGalleryPage() {
   const videoComments = activeVideo ? comments.filter(c => c.version_id === activeVideo.id) : [];
 
   return <main className="client-gallery-shell">
+    {error && <p className="client-error" role="alert">{error}</p>}
     <header className="client-gallery-header"><a href="/" className="wordmark">RAMSS<span>®</span><small>FOTOGRAFÍA</small></a><span>ENTREGA PRIVADA</span></header>
     <section className="client-gallery-intro"><p className="eyebrow">GALERÍA PRIVADA</p><h1>{data.gallery.title}</h1><p>{data.gallery.description}</p><div className="client-status">{data.gallery.delivery_released ? "Descargas originales disponibles" : "Previsualizaciones protegidas · Entrega pendiente"}</div></section>
     {data.assets.length > 0 && <section className="client-photo-grid">{data.assets.map(asset=><article key={asset.id}><img src={asset.preview_url} alt={asset.title || "Fotografía de la galería"}/><div><span>{asset.title || "Fotografía"}</span>{data.gallery.delivery_released && <button type="button" className="client-download" onClick={() => downloadAsset(asset.id)} disabled={busy}>Descargar original ↗</button>}</div></article>)}</section>}
