@@ -9,7 +9,7 @@
 - [x] Rama separada de hardening creada para corregir validaciones de carga y persistencia de auditoría.
 - [ ] Validación funcional real de acceso privado, contraseñas, caducidad, suspensión, pagos y descargas.
 - [ ] Procesamiento automático y verificable de marcas de agua.
-- [ ] Rate limiting distribuido para formularios, acceso y comentarios.
+- [x] Rate limiting distribuido en base de datos para accesos a galerías, comentarios, aprobaciones, descargas, creación de galerías y cargas administrativas (límites por ventana).
 - [ ] Pruebas E2E de administración y aislamiento entre clientes.
 - [ ] Hardening de Supabase Auth y revisión de políticas.
 - [ ] Revisión de dependencias vulnerables.
@@ -32,14 +32,14 @@
 - [x] La API de registro verifica metadatos de Storage (tamaño y MIME) antes de registrar los archivos; elimina cargas que no superan las comprobaciones.
 - [x] Corregido manejo silencioso de errores de auditoría en cargas, comentarios, aprobaciones y descargas.
 - [x] Corregido manejo silencioso de errores de auditoría e historial de pago/entrega en acciones administrativas.
-- [x] La interfaz administrativa envía tamaños de archivos para su validación.
+- [x] La interfaz administrativa envía tamaños de archivos para su validación.\n- [x] Migración Supabase `private_delivery_rate_limits_and_fk_indexes` aplicada y registrada.\n- [x] Probada la función de rate limit: permitió 2 solicitudes, bloqueó la 3.ª y se limpió la fila de prueba.\n- [x] Verificado que `service_role` puede ejecutar la función y que las advertencias de claves foráneas sin índice desaparecieron.
 - [ ] Confirmar compatibilidad de los metadatos devueltos por Storage mediante una carga de prueba real.
 - [ ] Verificar la compilación Preview de esta rama.
 - [ ] Abrir PR #7 y revisar sus checks antes de integrar.
 
 ## Hallazgos Supabase vigentes
 - [ ] Protección contra contraseñas filtradas desactivada (requiere activación en Auth settings).
-- [ ] 4 índices faltantes en claves foráneas de la plataforma privada.
+- [x] Añadidos los 4 índices faltantes para claves foráneas de la plataforma privada.
 - [ ] 19 advertencias de múltiples políticas permisivas en tablas existentes; revisar cuidadosamente, sin eliminar políticas sin probar el modelo de acceso.
 - [ ] `admin_users` tiene RLS sin política directa; no abrir acceso público. El flujo usa una función SECURITY DEFINER y requiere revisar grants/search_path.
 - [ ] Índices sin uso: no eliminar en este momento; el proyecto tiene poco tráfico.
@@ -48,5 +48,5 @@
 - No habilitar producción para entregas privadas hasta cerrar los bloqueadores P0 y completar pruebas con datos ficticios.
 - No ejecutar cambios destructivos ni migraciones de esquema en producción sin backup y revisión.
 - Nunca exponer `SUPABASE_SERVICE_ROLE_KEY`, claves secretas, contraseñas de galerías ni tokens de cliente en logs o repositorio.
-- La previsualización con marca de agua se carga manualmente: todavía no existe un pipeline automático que aplique/verifique la marca en imágenes y vídeos.
+- La previsualización con marca de agua se carga manualmente: todavía no existe un pipeline automático que aplique/verifique la marca en imágenes y vídeos. El servidor comprueba tamaño/MIME y la existencia de archivos distintos, pero no puede demostrar que la marca esté incrustada.
 - El build correcto no demuestra que autenticación, permisos, pagos, descargas o aislamiento funcionen de extremo a extremo.
