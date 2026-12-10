@@ -38,3 +38,14 @@
 
 ## Evidencia
 Consultar PROJECT_AUDIT.md. No se marcarán como terminadas funcionalidades solo por compilar o existir en una rama.
+
+## Trabajo del 2026-12-09
+- [x] Se creó la rama chore/project-audit-2026-12-09.
+- [x] Se añadieron PROJECT_AUDIT.md y PROJECT_PROGRESS.md.
+- [x] Se abrió PR #5 (documentación únicamente): https://github.com/ramsesdavidjch-sudo/ramss-fotografia-web/pull/5
+- [x] CI del primer commit documental completó con éxito.
+- [ ] CI del último commit documental está en cola al momento de esta actualización.
+- [x] Confirmado que main tuvo un workflow CI exitoso en su último run consultado.
+- [x] Confirmado que la rama de entregas privadas tuvo workflows CI exitosos en commits anteriores; esto no valida la rama actual tras rebase ni sustituye pruebas funcionales.
+- [x] Vercel runtime errors: no se encontraron errores en la ventana consultada de 7 días.
+- [ ] Configurar SUPABASE_SERVICE_ROLE_KEY en Vercel Preview antes de probar endpoints de entregas en Preview. Solo se observó en Production.
